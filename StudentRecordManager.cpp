@@ -1,12 +1,47 @@
 #include <iostream>
 #include <string>
+#include <limits>
+#include <fstream>
 //The Student Record Manager is a application of Linked List in C++.
 struct Node
 {
     std::string reg, Name, phone;
     Node* next;
 };
-//In the future all the records will be saved in the CSV file, as of now they are just a normal terminal based application.
+//CSV File section
+std::string csvField(const std::string& s)
+{
+    std::string out = "\"";
+    for(char c : s)
+    {
+        if(c == '"') out += '"';
+        out += c;
+    }
+    return out + "\"";
+}
+
+void saveToCsv(Node* head, std::string& filename)
+{
+    std::ofstream file(filename);
+    if(!file)
+    {
+        std::cerr << "Could not open!!!" << filename << std::endl;
+        return;
+    }
+
+    file << "RegisterNumber,Name,Phone\n";
+
+    if(head != nullptr)
+    {
+        const Node* curr = head;
+        do
+        {
+            file << csvField(curr->reg) << ',' << csvField(curr->Name) << ',' << csvField(curr->phone) << '\n';
+            curr = curr->next;
+        } while (curr != head);
+    }
+    std::cout << "Saved to " << filename << std::endl;
+}
 void create(Node* head, int n)
 {
     head->next = head; //This is a circular linked list.
@@ -37,11 +72,10 @@ void traverse(Node* head)
 {
     Node* current = new Node;
     current = head;
-    while(current->next != head)
-    {
+    do{
         std::cout << current->Name << ' ' << current->reg << ' ' << current->phone << std::endl; //This function is used to show all the items in the file
         current = current->next;
-    }
+    }while(current->next != head);
 }
 
 void insert(Node* head)
@@ -105,10 +139,11 @@ void insert(Node* head)
 
 int main()
 {
-    int n;
     Node* head = new Node;
-    std::cout << "Enter the number of students record you want to enter : ";
-    std::cin >> n;
-    create(head, n);
-    traverse(head);
+    int n, opt;
+    std::cout << "===========================================================================" << std::endl;
+    std::cout << "                                 MAIN MENU                                 " << std::endl;
+    std::cout << "===========================================================================" << std::endl;
+    std::cout << "1.Create a new File\n2.Modify an existing file\n3.Exit\n";
+    std::cin >> opt;
 }
