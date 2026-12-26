@@ -1,75 +1,73 @@
 # Student Record Manager
 
-A terminal-based C++ application that stores student records in a **circular linked list**. This project is a work in progress.
+A C++ application that manages student records using a **circular linked list**, with CSV storage and a simple web interface.
 
-## Record fields
+## Features
 
-| Field | Type | Notes |
-|---|---|---|
-| Register number | `std::string` | No spaces |
-| Name | `std::string` | Spaces allowed during initial entry |
-| Phone number | `std::string` | No spaces |
+- Store register number, name and phone number
+- Save records to `students.csv` and load them again
+- Web page to add and view records
+- Terminal version with a menu to create or modify the record file
 
-## Current features
+## Project files
 
-- Enter any number of student records at startup
-- Display the records (see known issues)
-- An `insert()` function for adding records at the front, at a given position or at the end. It is not yet called from `main()`.
+| File | Purpose |
+|---|---|
+| `StudentRecordManager.cpp` | Terminal application |
+| `server.cpp` | Web server and front end |
+| `httplib.h` | [cpp-httplib](https://github.com/yhirose/cpp-httplib) library |
 
-## Build and run
+## Setup (macOS)
 
-You need a C++ compiler such as `g++`.
+Install the compiler tools if you don't have them:
 
-First add this line at the top of `StudentRecordManager.cpp`:
-
-```cpp
-#include <limits>
+```bash
+xcode-select --install
 ```
 
-Then compile and run:
+If `httplib.h` is missing, download it into the project folder:
+
+```bash
+curl -LO https://raw.githubusercontent.com/yhirose/cpp-httplib/master/httplib.h
+```
+
+## Run the web version
+
+```bash
+g++ -std=c++17 server.cpp -o server -pthread
+./server
+```
+
+Open http://localhost:8080. Press `Ctrl + C` to stop the server.
+
+## Run the terminal version
 
 ```bash
 g++ -std=c++17 StudentRecordManager.cpp -o student_records
 ./student_records
 ```
 
-On Windows, run `student_records.exe`.
-
-## Usage
-
-```
-Enter the number of students record you want to enter : 2
-Enter the Register number of the student : R1
-Enter the Name of the student : Asha Rao
-Enter the Phone number of the student : 111
-...
-Records entered successfully!!!
-```
-
-Records are printed as `Name RegisterNumber Phone`.
-
 ## How it works
 
-Each `Node` holds one record and a pointer to the next node. The last node points back to `head`, which closes the circle.
+Records are loaded from `students.csv` into a circular linked list, where the last node points back to the first. After an addition, the whole list is written back to the file.
 
-| Function | Purpose |
-|---|---|
-| `create()` | Builds the list from user input |
-| `traverse()` | Prints the records |
-| `insert()` | Adds a record to an existing list |
+```
+RegisterNumber,Name,Phone
+"R1","Asha Rao","111"
+```
+
+Run only one version at a time, from the project folder. Both write to the same file, and the web server reads it only at startup.
 
 ## Known issues
 
-- `<limits>` is not included, so compilation can fail.
-- `traverse()` skips the last record, and prints nothing if there is only one.
 - "Front" insert does not update `head`, so the record ends up at the end.
-- Menu option 3 is labelled "Delete" but adds a record at the end.
-- `insert()` reads names with `std::cin >>`, so names containing spaces break the input.
-- Some nodes are allocated and never freed (memory leaks).
+- Menu option 3 in `insert()` is labelled "Delete" but adds a record.
+- `insert()` cannot read names containing spaces.
+- Duplicate register numbers are not checked.
+- Creating a new file overwrites existing records.
 
 ## Roadmap
 
-- [ ] Fix the known issues
-- [ ] Add a main menu
-- [ ] Implement deletion
-- [ ] Save records to a CSV file
+- [ ] Delete records
+- [ ] Search by register number
+- [ ] Edit records
