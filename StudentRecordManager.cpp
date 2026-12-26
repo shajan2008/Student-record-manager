@@ -2,12 +2,53 @@
 #include <string>
 #include <limits>
 #include <fstream>
+#include <vector>
 //The Student Record Manager is a application of Linked List in C++.
 struct Node
 {
     std::string reg, Name, phone;
     Node* next;
 };
+std::vector<std::string> splitCsv(const std::string& line)
+{
+    std::vector<std::string> fields(1);
+    bool quoted = false;
+    for (std::size_t i = 0; i < line.size(); i++)
+    {
+        char c = line[i];
+        if (c == '"' && quoted && i + 1 < line.size() && line[i + 1] == '"')
+        {
+            fields.back() += '"';
+            i++;
+        }
+        else if (c == '"') quoted = !quoted;
+        else if (c == ',' && !quoted) fields.push_back("");
+        else if (c != '\r') fields.back() += c;
+    }
+    return fields;
+}
+
+Node* loadFromCsv(const std::string& filename)
+{
+    std::ifstream file(filename);
+    std::string line;
+    std::getline(file, line); // skip the header
+
+    Node* head = nullptr;
+    Node* tail = nullptr;
+    while (std::getline(file, line))
+    {
+        std::vector<std::string> f = splitCsv(line);
+        if (f.size() != 3) continue;
+
+        Node* node = new Node{f[0], f[1], f[2], nullptr};
+        if (head == nullptr) head = node;
+        else tail->next = node;
+        tail = node;
+        tail->next = head;
+    }
+    return head; // nullptr if nothing was loaded
+}
 //CSV File section
 std::string csvField(const std::string& s)
 {
@@ -146,4 +187,29 @@ int main()
     std::cout << "===========================================================================" << std::endl;
     std::cout << "1.Create a new File\n2.Modify an existing file\n3.Exit\n";
     std::cin >> opt;
+
+    std::string filename = "students.csv";
+
+    if (opt == 1)
+    {
+        std::cout << "Enter the number of students : ";
+        std::cin >> n;
+        if (n > 0)
+        {
+            create(head, n);
+            saveToCsv(head, filename);
+        }
+    }
+    else if (opt == 2)
+    {
+        head = loadFromCsv(filename);
+        if (head == nullptr)
+            std::cout << "No records found" << std::endl;
+        else
+        {
+            insert(head);
+            saveToCsv(head, filename);
+            traverse(head);
+        }
+    }
 }
